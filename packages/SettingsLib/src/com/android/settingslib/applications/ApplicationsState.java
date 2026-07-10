@@ -136,7 +136,7 @@ public class ApplicationsState {
     final int mAdminRetrieveFlags;
     final int mRetrieveFlags;
     PackageIntentReceiver mPackageIntentReceiver;
-    PackageIntentReceiver mClonePackageIntentReceiver;
+    final ArrayList<PackageIntentReceiver> mClonePackageIntentReceivers = new ArrayList<>();
 
     boolean mResumed;
     boolean mHaveDisabledApps;
@@ -288,11 +288,11 @@ public class ApplicationsState {
         }
 
         // Listen to any package additions in clone user to refresh the app list.
-        if (mClonePackageIntentReceiver == null) {
-            int cloneUserId = AppUtils.getCloneUserId(mContext);
-            if (cloneUserId != -1) {
-                mClonePackageIntentReceiver = new PackageIntentReceiver();
-                mClonePackageIntentReceiver.registerReceiverForClone(cloneUserId);
+        if (mClonePackageIntentReceivers.isEmpty()) {
+            for (int cloneUserId : AppUtils.getCloneUserIds(mContext)) {
+                PackageIntentReceiver receiver = new PackageIntentReceiver();
+                receiver.registerReceiverForClone(cloneUserId);
+                mClonePackageIntentReceivers.add(receiver);
             }
         }
 
@@ -489,9 +489,11 @@ public class ApplicationsState {
             mPackageIntentReceiver.unregisterReceiver();
             mPackageIntentReceiver = null;
         }
-        if (mClonePackageIntentReceiver != null) {
-            mClonePackageIntentReceiver.unregisterReceiver();
-            mClonePackageIntentReceiver = null;
+        if (!mClonePackageIntentReceivers.isEmpty()) {
+            for (int i = 0; i < mClonePackageIntentReceivers.size(); i++) {
+                mClonePackageIntentReceivers.get(i).unregisterReceiver();
+            }
+            mClonePackageIntentReceivers.clear();
         }
     }
 

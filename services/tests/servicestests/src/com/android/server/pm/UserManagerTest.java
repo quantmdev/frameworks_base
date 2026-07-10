@@ -192,7 +192,7 @@ public final class UserManagerTest {
                 .that(userTypeDetails).isNotNull();
         final UserProperties typeProps = userTypeDetails.getDefaultUserPropertiesReference();
 
-        // Test that only one clone user can be created
+        // Test that more than one clone user can be created.
         final int mainUserId = mainUser.getIdentifier();
         UserInfo cloneProfileUser = createProfileForUser("Clone user1",
                 UserManager.USER_TYPE_PROFILE_CLONE,
@@ -201,7 +201,7 @@ public final class UserManagerTest {
         UserInfo cloneProfileUser2 = createProfileForUser("Clone user2",
                 UserManager.USER_TYPE_PROFILE_CLONE,
                 mainUserId);
-        assertThat(cloneProfileUser2).isNull();
+        assertThat(cloneProfileUser2).isNotNull();
 
         final Context profileUserContest = mContext.createPackageContextAsUser("system", 0,
                 UserHandle.of(cloneProfileUser.id));

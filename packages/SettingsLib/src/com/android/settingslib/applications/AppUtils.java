@@ -26,6 +26,7 @@ import android.content.pm.Flags;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.content.pm.UserInfo;
 import android.graphics.drawable.Drawable;
 import android.hardware.usb.IUsbManager;
 import android.net.Uri;
@@ -319,13 +320,23 @@ public class AppUtils {
      * Returns clone user profile id if present. Returns -1 if not present.
      */
     public static int getCloneUserId(Context context) {
+        List<Integer> cloneUserIds = getCloneUserIds(context);
+        return cloneUserIds.isEmpty() ? -1 : cloneUserIds.get(0);
+    }
+
+    /**
+     * Returns clone user profile ids if present.
+     */
+    public static List<Integer> getCloneUserIds(Context context) {
+        List<Integer> cloneUserIds = new ArrayList<>();
         UserManager userManager = context.getSystemService(UserManager.class);
         for (UserHandle userHandle : userManager.getUserProfiles()) {
-            if (userManager.getUserInfo(userHandle.getIdentifier()).isCloneProfile()) {
-                return userHandle.getIdentifier();
+            UserInfo userInfo = userManager.getUserInfo(userHandle.getIdentifier());
+            if (userInfo != null && userInfo.isCloneProfile()) {
+                cloneUserIds.add(userHandle.getIdentifier());
             }
         }
-        return -1;
+        return cloneUserIds;
     }
 
     /**

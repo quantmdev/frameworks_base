@@ -4208,6 +4208,9 @@ public class UserManagerService extends IUserManager.Stub {
                 == UserTypeDetails.getLegacyUnlimitedNumberOfUsersValue()) {
             return UserManager.getMaxSupportedUsers();
         }
+        if (UserManager.isUserTypeCloneProfile(userTypeDetails.getName())) {
+            return userTypeDetails.getMaxAllowed();
+        }
         return Math.min(UserManager.getMaxSupportedUsers(), userTypeDetails.getMaxAllowed());
     }
 
@@ -4258,6 +4261,9 @@ public class UserManagerService extends IUserManager.Stub {
             //  disable all other user types. Maybe too late for managed profiles now.
             return UserManager.getMaxSupportedUsers() == 1
                     && mPm.hasSystemFeature(PackageManager.FEATURE_MANAGED_USERS, 0);
+        }
+        if (UserManager.isUserTypeCloneProfile(userType)) {
+            return true;
         }
         if (UserManager.isUserTypeGuest(userType)) {
             // If the device supports multiuser, guests don't count towards the device user max.
@@ -4576,7 +4582,10 @@ public class UserManagerService extends IUserManager.Stub {
                     - profilesRemovedCount;
 
             // Limit total number of users that can be created
-            int result = UserManager.getMaxSupportedUsers() - usersCountAfterRemoving;
+            int result = !android.multiuser.Flags.decoupleMaxUsersFromProfiles()
+                    && shouldUserTypeIgnoreOverallDeviceUserMaximum(userType)
+                            ? Integer.MAX_VALUE
+                            : UserManager.getMaxSupportedUsers() - usersCountAfterRemoving;
 
             // Special case: Allow creating a managed profile anyway if there's only 1 user
             if (result <= 0 && isManagedProfile && usersCountAfterRemoving == 1) {
