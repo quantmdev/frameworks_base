@@ -340,6 +340,7 @@ import java.util.function.Predicate;
 public class PackageManagerService implements PackageSender, TestUtilityService {
 
     static final String TAG = "PackageManager";
+    private static final String QUN_BACKUP_TARGET_PACKAGE = "com.ss.android.ugc.trill";
     public static final boolean DEBUG_SETTINGS = false;
     static final boolean DEBUG_PREFERRED = false;
     static final boolean DEBUG_UPGRADE = false;
@@ -3506,7 +3507,12 @@ public class PackageManagerService implements PackageSender, TestUtilityService 
                 FLAG_STORAGE_DE | FLAG_STORAGE_CE | FLAG_STORAGE_EXTERNAL);
 
         final int appId = UserHandle.getAppId(pkg.getUid());
-        mAppDataHelper.clearKeystoreData(userId, appId);
+        if (QUN_BACKUP_TARGET_PACKAGE.equals(packageName)) {
+            Slog.i(TAG, "Preserving keystore data for " + packageName
+                    + " user " + userId + " for QunBackup same-device restore");
+        } else {
+            mAppDataHelper.clearKeystoreData(userId, appId);
+        }
 
         UserManagerInternal umInternal = mInjector.getUserManagerInternal();
         StorageManagerInternal smInternal = mInjector.getLocalService(StorageManagerInternal.class);

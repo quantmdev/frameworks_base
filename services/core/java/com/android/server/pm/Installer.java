@@ -772,6 +772,80 @@ public class Installer extends SystemService {
         }
     }
 
+    public boolean createQunBackupAppData(String pkg, @UserIdInt int userId, int backupId,
+            int storageFlags) throws InstallerException {
+        if (!checkBeforeRemote()) return false;
+
+        try {
+            mInstalld.createQunBackupAppData(null, pkg, userId, backupId, storageFlags);
+            return true;
+        } catch (Exception e) {
+            throw InstallerException.from(e);
+        }
+    }
+
+    public boolean restoreQunBackupAppData(String pkg, @AppIdInt int appId, String seInfo,
+            @UserIdInt int userId, int backupId, int storageFlags) throws InstallerException {
+        if (!checkBeforeRemote()) return false;
+
+        try {
+            mInstalld.restoreQunBackupAppData(null, pkg, appId, seInfo, userId, backupId,
+                    storageFlags);
+            return true;
+        } catch (Exception e) {
+            throw InstallerException.from(e);
+        }
+    }
+
+    public boolean destroyQunBackupAppData(String pkg, @UserIdInt int userId, int backupId,
+            int storageFlags) throws InstallerException {
+        if (!checkBeforeRemote()) return false;
+
+        try {
+            mInstalld.destroyQunBackupAppData(null, pkg, userId, backupId, storageFlags);
+            return true;
+        } catch (Exception e) {
+            throw InstallerException.from(e);
+        }
+    }
+
+    public boolean hasQunBackupAppData(String pkg, @UserIdInt int userId, int backupId,
+            int storageFlags) throws InstallerException {
+        if (!checkBeforeRemote()) return false;
+
+        try {
+            return mInstalld.hasQunBackupAppData(null, pkg, userId, backupId, storageFlags);
+        } catch (Exception e) {
+            throw InstallerException.from(e);
+        }
+    }
+
+    public boolean exportQunBackupAppData(String pkg, @UserIdInt int userId, int backupId,
+            int storageFlags, ParcelFileDescriptor outputFd) throws InstallerException {
+        if (!checkBeforeRemote()) return false;
+
+        try {
+            mInstalld.exportQunBackupAppData(null, pkg, userId, backupId, storageFlags, outputFd);
+            return true;
+        } catch (Exception e) {
+            throw InstallerException.from(e);
+        }
+    }
+
+    public boolean importQunBackupAppData(String pkg, @AppIdInt int appId, @UserIdInt int userId,
+            int backupId, int storageFlags, ParcelFileDescriptor inputFd)
+            throws InstallerException {
+        if (!checkBeforeRemote()) return false;
+
+        try {
+            mInstalld.importQunBackupAppData(null, pkg, appId, userId, backupId, storageFlags,
+                    inputFd);
+            return true;
+        } catch (Exception e) {
+            throw InstallerException.from(e);
+        }
+    }
+
     /**
      * Migrates obb data from its legacy location {@code /data/media/obb} to
      * {@code /data/media/0/Android/obb}. This call is idempotent and a fast no-op if data has

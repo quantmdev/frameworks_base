@@ -253,6 +253,7 @@ import com.android.server.power.thermal.ThermalManagerService;
 import com.android.server.powerstats.PowerStatsService;
 import com.android.server.print.PrintManagerService;
 import com.android.server.profcollect.ProfcollectForwardingService;
+import com.android.server.qunbackup.QunBackupManagerService;
 import com.android.server.recoverysystem.RecoverySystemService;
 import com.android.server.resources.ResourcesManagerService;
 import com.android.server.restrictions.RestrictionsManagerService;
@@ -1245,6 +1246,10 @@ public final class SystemServer implements Dumpable {
         // permissions.  We need this to complete before we initialize other services.
         t.traceBegin("StartInstaller");
         Installer installer = mSystemServiceManager.startService(Installer.class);
+        t.traceEnd();
+
+        t.traceBegin("StartQunBackupManager");
+        mSystemServiceManager.startService(new QunBackupManagerService(mSystemContext, installer));
         t.traceEnd();
 
         // In some cases after launching an app we need to access device identifiers,
